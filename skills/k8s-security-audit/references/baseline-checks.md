@@ -2,7 +2,7 @@
 
 Sixteen high-signal checks in three `kubectl get` + `jq` commands. They read
 Pod, Namespace, NetworkPolicy and RBAC objects only. They do not read Secret
-objects, ConfigMaps or kubeconfig contents, and the output is limited to
+objects, ConfigMaps or cluster connection details, and the output is limited to
 namespace/name pairs and counts.
 
 Run each block as one command. Add `-n <ns>` instead of `-A` to the first
@@ -14,8 +14,8 @@ Each check prints one tab-separated line:
 RESULT   CHECK   TITLE   COUNT   EXAMPLES (first 25)
 ```
 
-`RESULT` is `PASS`, `WARN` or `FAIL`. The `#` numbers match the item numbers
-in `controls-mapping.md` (k8s-security.pro 50-point checklist).
+`RESULT` is `PASS`, `WARN` or `FAIL`. The `#` numbers match the rows in
+`controls-mapping.md` and the check ids of the k8s-audit script.
 
 ## 1. Workload checks (one read of all pods)
 

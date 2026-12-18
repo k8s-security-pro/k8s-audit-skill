@@ -26,7 +26,7 @@ value is the triage, the grouping by root cause, and fixes that fit this cluster
 - **Confirm the target first (cluster mode).** Run `kubectl config current-context`
   and tell the user which cluster you are about to read before running anything
   else. If there is no reachable cluster, offer manifest mode (below). In
-  manifest and scanner-output modes, do not touch kubectl or the kubeconfig at all.
+  manifest and scanner-output modes, do not run kubectl or read cluster connection files at all.
 - Nothing leaves the machine. Do not upload output to any service.
 
 ## Step 0: pick the depth

@@ -23,24 +23,12 @@ finding mapped to the CIS Kubernetes Benchmark, SOC 2 and ISO 27001:2022.
 See what the output looks like: [sample report](https://k8s-security.pro/sample-report)
 (fictional cluster, real checks and fixes).
 
-## Install
+## Getting it
 
-### Claude Code
-
-```
-/plugin marketplace add k8s-security-pro/k8s-audit-skill
-/plugin install k8s-security-audit@k8s-security-pro
-```
-
-Or install it by hand: download this repository and copy the
-`skills/k8s-security-audit` folder into `~/.claude/skills/`.
-
-### Claude.ai / Claude Desktop
-
-Zip the `skills/k8s-security-audit` folder and upload it in Claude's Skills
-settings. Cluster mode needs a client that can run
-`kubectl` (Claude Code or Desktop with a shell tool); manifest and
-scanner-output modes work anywhere.
+Setup steps for Claude Code, Claude.ai and Claude Desktop are on
+[k8s-security.pro/claude-skill](https://k8s-security.pro/claude-skill).
+Cluster mode needs a client that can run `kubectl` (Claude Code, or Desktop
+with a shell tool); manifest and scanner-output modes work anywhere.
 
 ## Requirements
 

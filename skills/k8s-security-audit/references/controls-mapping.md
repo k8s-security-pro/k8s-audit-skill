@@ -11,8 +11,8 @@ compliance. Use "-" when there is no matching item; never invent one.
 
 ## Checks from references/baseline-checks.md
 
-The `#` numbers are the item numbers of the k8s-security.pro 50-point checklist
-that the baseline covers (16 of 50), which is why they have gaps.
+The `#` numbers are the check ids shared with the k8s-audit script. They are
+stable ids, not a sequence, which is why they have gaps.
 
 | Check | Finding | CIS | SOC 2 | ISO 27001:2022 |
 |---|---|---|---|---|

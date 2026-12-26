@@ -22,7 +22,7 @@ value is the triage, the grouping by root cause, and fixes that fit this cluster
 - **Never read secret values.** Do not output Secret objects as YAML or JSON and
   never decode Secret data. Names, types and where a Secret is referenced are enough.
   If secret values show up in some output (an env var with a literal token,
-  a ConfigMap with a password), report where it is and redact the value.
+  a ConfigMap with a secret value), report where it is and redact the value.
 - **Confirm the target first (cluster mode).** Run `kubectl config current-context`
   and tell the user which cluster you are about to read before running anything
   else. If there is no reachable cluster, offer manifest mode (below). In
@@ -47,7 +47,7 @@ and framework scans if they want it.
   Read the YAML / Helm charts / Kustomize in the repo (render Helm with
   `helm template` and Kustomize with `kubectl kustomize` if those tools exist).
   Apply the same checks to the rendered objects. Cluster-only checks (RBAC
-  bindings that live elsewhere, node settings, API server flags) become
+  bindings that live elsewhere, node configuration, API server flags) become
   "not assessed" in the report, not passes.
 - **Scanner-output mode:** the user pastes or points you at kube-bench,
   Kubescape or Trivy output. Triage that instead of re-running anything.
@@ -65,7 +65,7 @@ and framework scans if they want it.
    create pods, exposed Services, PodDisruptionBudgets, API server version.
 3. Deep runs only. Deeper scanners, only if already installed (check with
    `command -v`; do not install anything without asking):
-   - `kubescape scan framework nsa --format json --output ks.json` (run
+   - `kubescape scan framework nsa --format json` (run
      `kubescape list frameworks` first and add the CIS framework that matches
      the cluster, for example the EKS or AKS one)
    - `trivy k8s --report summary --disable-node-collector`. Without that flag
@@ -76,15 +76,15 @@ and framework scans if they want it.
      `--skip-images` if they do not want image pulls.
    - kube-bench runs as a Job on a node, which is a write. Do not run it. If
      the user already has its output, read that.
-4. Control plane settings (API server flags, secrets encryption, audit logging):
+4. Control plane configuration (API server flags, secrets encryption, audit logging):
    - Managed (EKS, GKE, AKS): set in the cloud provider, not visible from
      kubectl. Ask the user, or list them as "verify in provider console" with
-     the exact setting name (see `references/extra-checks.md`).
+     the exact option name (see `references/extra-checks.md`).
    - kubeadm: the API server runs as a static pod; read its flags with
      `kubectl get pod -n kube-system -l component=kube-apiserver -o yaml`.
    - k3s / RKE2: the control plane is embedded. Node annotations
      (`k3s.io/node-args`) show the server flags; config files on the node do not.
-   A setting you saw directly is a finding; a setting you inferred from
+   An option you saw directly is a finding; an option you inferred from
    something missing is "appears off, verify" in the finding text, or goes in
    "Not assessed" if you have no evidence either way.
 
@@ -104,13 +104,13 @@ report.
      `resources.limits`, `serviceAccountName`, `automountServiceAccountToken`,
      `metadata.namespace` (missing = `default`), NetworkPolicy objects per
      Namespace, ClusterRoleBindings to `cluster-admin`, wildcard rules;
-   - extra checks: `env[].value` with credential-like names, `secretKeyRef`
+   - extra checks: `env[].value` with secret-like names, `secretKeyRef`
      env vars, PSA labels on Namespace objects, Service `type`,
      `hostPort`, `seccompProfile`, PDBs for multi-replica workloads.
 3. Deep runs only. Offline scanners, only if installed: `trivy config <dir>`
    and `kubescape scan <dir>`. Use them as a cross-check, not as the finding list.
 4. What manifests cannot show (RBAC bindings defined elsewhere, what the target
-   cluster enforces, CNI policy support, control plane settings) goes in
+   cluster enforces, CNI policy support, control plane configuration) goes in
    "Not assessed".
 
 ## Step 3: triage (this is the part that matters)
@@ -126,7 +126,7 @@ Rank by real-world risk, in this order:
    `/var/run/docker.sock`, `/var/run/containerd`, `/etc` or `/var/lib/kubelet`;
    `hostPID` / `hostNetwork` on app workloads; RBAC that lets a non-admin
    create pods in privileged namespaces, read all Secrets, or escalate/bind roles.
-2. **Lateral movement and credential exposure (High).** Namespaces with no
+2. **Lateral movement and secret exposure (High).** Namespaces with no
    NetworkPolicy, auto-mounted tokens on workloads whose SA has real
    permissions, secrets in env vars, containers running as root with privilege
    escalation allowed, exposed dashboards or admin Services of type
@@ -139,11 +139,11 @@ Rank by real-world risk, in this order:
 
 Adjust with context, and say why when you do:
 - Provider and add-on system components (`kube-system`, CNI, CSI, monitoring
-  agents) often need privileges. List them in a separate "expected, verify"
+  DaemonSets) often need privileges. List them in a separate "expected, verify"
   table instead of mixing them with app findings. Still flag them if they look
-  wrong (for example a third-party agent with `hostPath: /` that its docs do
+  wrong (for example a third-party DaemonSet with `hostPath: /` that its docs do
   not require).
-- A third-party agent (logging, monitoring, security) that runs privileged in an
+- A third-party DaemonSet (logging, monitoring, security) that runs privileged in an
   application namespace is a finding, not an "expected" entry: privileged
   workloads belong in their own namespace with their own access rules, and the
   privileges must match the vendor's docs.
@@ -153,7 +153,7 @@ Adjust with context, and say why when you do:
   `-n` it only shows cluster-scoped rights and misses namespaced Roles). In manifest
   mode, use the RBAC objects in the same manifests; if there are none, rate it
   Medium and say the bindings could not be seen.
-- Secrets: a literal credential in a manifest, ConfigMap or env value is High
+- Secrets: a literal secret value in a manifest, ConfigMap or env value is High
   (and needs rotation, since it is already in git history). A Secret passed
   through `secretKeyRef` as an env var is Medium; mounting as a file is the fix.
 - Exposure: a datastore, broker, dashboard or admin UI reachable from the
